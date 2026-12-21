@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "多研发工单系统统一桥",
+    "description": "统一抽象 Jira、Linear、禅道与 Plane 的工单状态机，支持 MR/PR 双向关联与三层只读防绕过。"
+  }
+}

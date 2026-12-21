@@ -1,0 +1,7 @@
+- insert:
+    - id: perrylink-issue-bridge
+      name: 'dsh-issues'
+      config:
+        enabled: true
+        readOnly: true
+        maxSummaryBytes: 8192

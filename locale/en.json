@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Issue Bridge",
+    "description": "Unified Jira, Linear, ZenTao, and Plane issue bridge with status normalization and 3-layer read-only protection."
+  }
+}

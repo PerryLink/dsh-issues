@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { IssueBridgeEngine } from '../src/core.ts'
-import { assertSafeTrackerUrl, normalizeIssueStatus } from '../src/guards.ts'
-import { apply } from '../src/index.ts'
+import { IssueBridgeEngine } from '../lib/core.js'
+import { assertSafeTrackerUrl, normalizeIssueStatus } from '../lib/guards.js'
+import { apply } from '../lib/index.js'
 
 test('cross-platform status normalization unifies Jira, ZenTao, and Linear', () => {
   assert.equal(normalizeIssueStatus('wait'), 'todo')
@@ -27,11 +27,11 @@ test('SSRF blocks metadata IP and issue_create fails closed without approval', a
 
 test('readOnly hides write tools and blocks issue_update_status in tools/pre-execute', async () => {
   const registered: Array<{ name: string }> = []
-  let hook: ((p: { toolName?: string }) => void) | undefined
+  let hook: ((exec: { name: string; arguments?: unknown }, next: () => Promise<{ kind: 'allow' }>) => unknown) | undefined
   await apply({
     tools: { register: (t: { name: string }) => registered.push(t) },
-    on: (ev: string, fn: (p: { toolName?: string }) => void) => { if (ev === 'tools/pre-execute') hook = fn },
+    on: (ev: string, fn: (...args: any[]) => unknown) => { if (ev === 'tools/pre-execute') hook = fn as typeof hook },
   } as never)
   assert.deepEqual(registered.map((t) => t.name), ['issue_search', 'issue_get'])
-  assert.throws(() => hook?.({ toolName: 'issue_update_status' }), /E_ISSUE_PREEXEC_BLOCKED/)
+  await assert.rejects(async () => await hook?.({ name: 'issue_update_status', arguments: {} }, async () => ({ kind: 'allow' as const })), /E_ISSUE_PREEXEC_BLOCKED/)
 })

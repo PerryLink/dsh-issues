@@ -27,10 +27,7 @@ function defineTool<S extends ParameterSchemaSpec, R>(options: {
 }
 
 export const name = 'dsh-issues'
-export const inject = {
-  required: ['tools'] as const,
-  optional: ['perrylinkSecret', 'approval'] as const,
-}
+export const inject = ['tools'] as const
 
 export interface IssueBridgeContext extends Context {
   approval?: ApprovalGate
@@ -88,10 +85,10 @@ export function createTools(engine: IssueBridgeEngine, config: IssueBridgeConfig
     : [issueSearch, issueGet, issueCreate, issueUpdateStatus, issueAddComment, issueLinkPr]
 }
 
-export async function apply(ctx: IssueBridgeContext, rawConfig: Partial<IssueBridgeConfig> = {}): Promise<IssueBridgeEngine> {
+export async function apply(ctx: IssueBridgeContext, rawConfig: Partial<IssueBridgeConfig> = {}): Promise<void> {
   const config: IssueBridgeConfig = { ...DEFAULT_ISSUE_BRIDGE_CONFIG, ...rawConfig }
   const engine = new IssueBridgeEngine(config)
-  if (!config.enabled) return engine
+  if (!config.enabled) return
 
   ctx.on?.('tools/pre-execute', async (exec, next) => {
     if (exec.name && WRITE_TOOLS.has(exec.name) && config.readOnly) {
@@ -100,8 +97,7 @@ export async function apply(ctx: IssueBridgeContext, rawConfig: Partial<IssueBri
     return next()
   })
 
-  const registerAll = () => { for (const tool of createTools(engine, config, ctx.approval)) ctx.tools.register(tool) }
+  const registerAll = () => { for (const tool of createTools(engine, config, ctx.get('approval'))) ctx.tools.register(tool) }
   if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll(); return () => {} })
   else registerAll()
-  return engine
 }

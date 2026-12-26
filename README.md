@@ -10,7 +10,7 @@ DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Jira / Lin
 
 ## 简介
 
-`dsh-issues`（Cordis Row ID：`perrylink-issue-bridge`）是面向多研发工单系统的 DeepSeek Harness 统一桥接插件。插件将 Jira、Linear、禅道（ZenTao）与 Plane 抽象为统一状态机与工具接口，支持与 `dsh-gitforge`、`dsh-github-bot` 双向关联 MR/PR，通过 `dsh-keyseam` 注入认证凭据，并以默认三层只读保护与 Fail-Closed `ctx.approval` 保障工单写操作安全。
+`dsh-issues`是面向多研发工单系统的 DeepSeek Harness 统一桥接插件。插件将 Jira、Linear、禅道（ZenTao）与 Plane 抽象为统一状态机与工具接口，支持与 `dsh-gitforge`、`dsh-github-bot` 双向关联 MR/PR，通过 `dsh-keyseam` 注入认证凭据，并以默认三层只读保护与 Fail-Closed `ctx.approval` 保障工单写操作安全。
 
 ## 快速上手
 
@@ -32,13 +32,13 @@ dsh plugin --profile <profile> add dsh-issues
         maxSummaryBytes: 8192
 ```
 
-3. 只读模式下可直接调用 `issue_search` 与 `issue_get` 检索和查看工单；需要创建、变更状态、评论或关联 PR 时再切换为 `readOnly: false` 并通过人工审批。
+3. 先安装并配置 `dsh-keyseam` 以注入 Jira / Linear / 禅道 / Plane 的 API Token。在默认 `readOnly: true` 模式下发一条只读验活指令（例如：“用 `issue_search` 列出我名下最近更新的 5 条工单”）；需要创建、变更状态、评论或关联 PR 时再切换为 `readOnly: false` 并通过人工审批。
 
 ## 核心能力
 
 - **跨平台状态机统一**：屏蔽 Jira、Linear、禅道与 Plane 的字段与状态流转差异，用一套工具完成多平台工单查询与协作。
 - **MR/PR 双向关联**：内置 `issue_link_pr`，可与 `dsh-gitforge`、`dsh-github-bot` 协同关联代码变更与需求/缺陷单。
-- **三层只读防绕过（G5）**：默认 `readOnly: true` 仅暴露 2 个只读工具（`issue_search`、`issue_get`），隐藏 4 个写工具并在 `tools/pre-execute` 拦截；开启写模式后全部写操作强制触发 Fail-Closed `ctx.approval`。
+- **三层只读防绕过**：默认 `readOnly: true` 仅暴露 2 个只读工具（`issue_search`、`issue_get`），隐藏 4 个写工具并在 `tools/pre-execute` 拦截；开启写模式后全部写操作强制触发 Fail-Closed `ctx.approval`。
 - **凭据隔离与 SSRF 护栏**：通过 `dsh-keyseam`（`perrylinkSecret`）在宿主侧注入 API Token，所有外联请求均经 SSRF 校验。
 
 ## 工作原理

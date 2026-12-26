@@ -9,6 +9,7 @@ import {
 } from './contracts.js'
 import { IssueBridgeEngine } from './core.js'
 import { clampSummary } from './guards.js'
+import { formatSetupHintText, toStructuredSetupHint, type SetupHintPayload } from './internal/setup-hint.js'
 
 export * from './contracts.js'
 export * from './core.js'
@@ -41,8 +42,26 @@ export function createTools(engine: IssueBridgeEngine, config: IssueBridgeConfig
     name: 'issue_search',
     description: 'Search Jira, Linear, ZenTao, and Plane issues with normalized statuses.',
     parameters: { query: { type: 'string', required: true }, platform: { type: 'string' } },
-    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { issues: unknown[] }) => text(`Found ${v.issues.length} issue(s).`) },
-    async execute(args) { return { issues: engine.search(args.query, args.platform as IssuePlatform | undefined) } },
+    output: {
+      schema: { type: 'object', additionalProperties: true },
+      render: (_a, v: { issues: unknown[]; setupHint?: SetupHintPayload }) =>
+        text(v.issues.length > 0 ? `Found ${v.issues.length} issue(s).` : (v.setupHint ? formatSetupHintText(v.setupHint) : 'Found 0 issue(s).')),
+    },
+    async execute(args) {
+      const issues = engine.search(args.query, args.platform as IssuePlatform | undefined)
+      if (issues.length === 0) {
+        return {
+          issues,
+          setupHint: toStructuredSetupHint({
+            code: 'E_ISSUE_EMPTY',
+            summary: '未检索到匹配工单（或尚未接入 Jira/Linear/禅道/Plane 实例）。',
+            nextAction: '确认已在 profile 配置平台实例并通过 dsh-keyseam 绑定访问令牌，或更换关键词重试。',
+            yamlSnippet: 'dsh plugin --profile <name> add dsh-keyseam',
+          }),
+        }
+      }
+      return { issues }
+    },
   })
   const issueGet = defineTool({
     name: 'issue_get',
@@ -92,7 +111,15 @@ export async function apply(ctx: IssueBridgeContext, rawConfig: Partial<IssueBri
 
   ctx.on?.('tools/pre-execute', async (exec, next) => {
     if (exec.name && WRITE_TOOLS.has(exec.name) && config.readOnly) {
-      throw new IssueBridgeError('E_ISSUE_PREEXEC_BLOCKED', `tools/pre-execute blocked ${exec.name} in readOnly mode`)
+      throw new IssueBridgeError(
+        'E_ISSUE_PREEXEC_BLOCKED',
+        formatSetupHintText({
+          code: 'E_ISSUE_PREEXEC_BLOCKED',
+          summary: `tools/pre-execute blocked ${exec.name} in readOnly mode.`,
+          nextAction: '在 dsh-issues 配置中设置 readOnly: false 并重启 profile，再经由审批网关修改工单。',
+          yamlSnippet: 'config:\n  readOnly: false',
+        }),
+      )
     }
     return next()
   })

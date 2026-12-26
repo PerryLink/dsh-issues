@@ -10,7 +10,7 @@ DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Unified Ji
 
 ## Overview
 
-`dsh-issues` (Cordis Row ID: `perrylink-issue-bridge`) is a unified engineering issue-tracker bridge for DeepSeek Harness. It normalizes Jira, Linear, ZenTao, and Plane into a canonical status model, supports bidirectional MR/PR linking with `dsh-gitforge` and `dsh-github-bot`, injects tokens through `dsh-keyseam`, and enforces 3-layer read-only defaults with Fail-Closed `ctx.approval` on writes.
+`dsh-issues` is a unified engineering issue-tracker bridge for DeepSeek Harness. It normalizes Jira, Linear, ZenTao, and Plane into a canonical status model, supports bidirectional MR/PR linking with `dsh-gitforge` and `dsh-github-bot`, injects tokens through `dsh-keyseam`, and enforces 3-layer read-only defaults with Fail-Closed `ctx.approval` on writes.
 
 ## Quick Start
 
@@ -32,13 +32,13 @@ dsh plugin --profile <profile> add dsh-issues
         maxSummaryBytes: 8192
 ```
 
-3. Start with `issue_search` and `issue_get` in read-only mode; set `readOnly: false` when you need approval-gated issue creation, status updates, comments, or PR links.
+3. Install and configure `dsh-keyseam` first to inject your Jira / Linear / ZenTao / Plane API token. Start with a read-only first prompt in chat (for example: *"Use `issue_search` to list my 5 most recently updated issues"*); set `readOnly: false` only when you need approval-gated issue creation, status updates, comments, or PR links.
 
 ## Core Capabilities
 
 - **Canonical cross-tracker status model**: Abstracts field and workflow differences across Jira, Linear, ZenTao, and Plane behind one consistent tool interface.
 - **Bidirectional MR/PR linking**: Uses `issue_link_pr` to connect issues with pull/merge requests managed by `dsh-gitforge` or `dsh-github-bot`.
-- **Three-layer read-only protection (G5)**: Defaults to `readOnly: true`, exposing only `issue_search` and `issue_get` while blocking write tools at `tools/pre-execute`; write mode still requires Fail-Closed `ctx.approval`.
+- **Three-layer read-only protection**: Defaults to `readOnly: true`, exposing only `issue_search` and `issue_get` while blocking write tools at `tools/pre-execute`; write mode still requires Fail-Closed `ctx.approval`.
 - **Credential isolation & SSRF guard**: Authenticates through `dsh-keyseam` (`perrylinkSecret`) over SSRF-guarded HTTP requests.
 
 ## How It Works

@@ -5,7 +5,7 @@
 [中文](README.md)
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · Unified Jira / Linear / ZenTao / Plane issue bridge
+DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Unified Jira / Linear / ZenTao / Plane issue bridge
 <!-- automd:compat -->
 
 ## Overview
@@ -74,7 +74,7 @@ See [Configuration & Tool Reference](docs/configuration.md) for full details.
 ## Compatibility
 
 - **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**: `>=24.9.0 <25`
+- **Node.js**: `>=24.9.0 <25 || >=26.13.1`
 - **Package manager**: `pnpm@11.28.5`
 
 ## Extensions & Advanced Usage

@@ -10,7 +10,7 @@ DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · 
 
 ## Overview
 
-`dsh-issues` is a unified engineering issue-tracker bridge for DeepSeek Harness. It normalizes Jira, Linear, ZenTao, and Plane into a canonical status model, supports bidirectional MR/PR linking with `dsh-gitforge` and `dsh-github-bot`, injects tokens through `dsh-keyseam`, and enforces 3-layer read-only defaults with Fail-Closed `ctx.approval` on writes.
+`dsh-issues` is a unified engineering issue-tracker bridge for DeepSeek Harness. It normalizes Jira, Linear, ZenTao, and Plane into a canonical status model, supports bidirectional MR/PR linking with `dsh-forge-git` and `dsh-github-bot`, injects tokens through `dsh-keyseam`, and enforces 3-layer read-only defaults with Fail-Closed `ctx.approval` on writes.
 
 ## Quick Start
 
@@ -37,7 +37,7 @@ dsh plugin --profile <profile> add dsh-issues
 ## Core Capabilities
 
 - **Canonical cross-tracker status model**: Abstracts field and workflow differences across Jira, Linear, ZenTao, and Plane behind one consistent tool interface.
-- **Bidirectional MR/PR linking**: Uses `issue_link_pr` to connect issues with pull/merge requests managed by `dsh-gitforge` or `dsh-github-bot`.
+- **Bidirectional MR/PR linking**: Uses `issue_link_pr` to connect issues with pull/merge requests managed by `dsh-forge-git` or `dsh-github-bot`.
 - **Three-layer read-only protection**: Defaults to `readOnly: true`, exposing only `issue_search` and `issue_get` while blocking write tools at `tools/pre-execute`; write mode still requires Fail-Closed `ctx.approval`.
 - **Credential isolation & SSRF guard**: Authenticates through `dsh-keyseam` (`perrylinkSecret`) over SSRF-guarded HTTP requests.
 
@@ -57,7 +57,7 @@ This plugin defines 6 tools (2 exposed by default under `readOnly: true`) and pr
 | `issue_create` | Hidden (write + approval) | Create a new issue in the target tracker |
 | `issue_update_status` | Hidden (write + approval) | Transition an issue using canonical status semantics |
 | `issue_add_comment` | Hidden (write + approval) | Append a comment to an issue |
-| `issue_link_pr` | Hidden (write + approval) | Link an issue bidirectionally with a `dsh-gitforge` / `dsh-github-bot` MR/PR |
+| `issue_link_pr` | Hidden (write + approval) | Link an issue bidirectionally with a `dsh-forge-git` / `dsh-github-bot` MR/PR |
 
 ## Configuration
 
@@ -79,7 +79,7 @@ See [Configuration & Tool Reference](docs/configuration.md) for full details.
 
 ## Extensions & Advanced Usage
 
-- **Code-to-issue workflow**: Pair with `dsh-gitforge` or `dsh-github-bot` to link merged PRs and update issue states under human approval.
+- **Code-to-issue workflow**: Pair with `dsh-forge-git` or `dsh-github-bot` to link merged PRs and update issue states under human approval.
 - **Multi-tracker credentials**: Store separate tracker tokens in `dsh-keyseam` slots without putting secrets into profile YAML.
 
 ## FAQ
@@ -92,7 +92,7 @@ No—one `dsh-issues` installation bridges Jira, Linear, ZenTao, and Plane throu
 
 ## Ecosystem & Interoperability
 
-`dsh-issues` is part of the [PerryLink](https://github.com/PerryLink) DeepSeek Harness plugin family and integrates with `dsh-keyseam`, `dsh-gitforge`, and `dsh-github-bot`.
+`dsh-issues` is part of the [PerryLink](https://github.com/PerryLink) DeepSeek Harness plugin family and integrates with `dsh-keyseam`, `dsh-forge-git`, and `dsh-github-bot`.
 
 ## Development & License
 

@@ -10,7 +10,7 @@ DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · 
 
 ## 简介
 
-`dsh-issues`是面向多研发工单系统的 DeepSeek Harness 统一桥接插件。插件将 Jira、Linear、禅道（ZenTao）与 Plane 抽象为统一状态机与工具接口，支持与 `dsh-gitforge`、`dsh-github-bot` 双向关联 MR/PR，通过 `dsh-keyseam` 注入认证凭据，并以默认三层只读保护与 Fail-Closed `ctx.approval` 保障工单写操作安全。
+`dsh-issues`是面向多研发工单系统的 DeepSeek Harness 统一桥接插件。插件将 Jira、Linear、禅道（ZenTao）与 Plane 抽象为统一状态机与工具接口，支持与 `dsh-forge-git`、`dsh-github-bot` 双向关联 MR/PR，通过 `dsh-keyseam` 注入认证凭据，并以默认三层只读保护与 Fail-Closed `ctx.approval` 保障工单写操作安全。
 
 ## 快速上手
 
@@ -42,7 +42,7 @@ dsh plugin --profile <profile> add dsh-issues
 ## 核心能力
 
 - **跨平台状态机统一**：屏蔽 Jira、Linear、禅道与 Plane 的字段与状态流转差异，用一套工具完成多平台工单查询与协作。
-- **MR/PR 双向关联**：内置 `issue_link_pr`，可与 `dsh-gitforge`、`dsh-github-bot` 协同关联代码变更与需求/缺陷单。
+- **MR/PR 双向关联**：内置 `issue_link_pr`，可与 `dsh-forge-git`、`dsh-github-bot` 协同关联代码变更与需求/缺陷单。
 - **三层只读防绕过**：默认 `readOnly: true` 仅暴露 2 个只读工具（`issue_search`、`issue_get`），隐藏 4 个写工具并在 `tools/pre-execute` 拦截；开启写模式后全部写操作强制触发 Fail-Closed `ctx.approval`。
 - **凭据隔离与 SSRF 护栏**：通过 `dsh-keyseam`（`perrylinkSecret`）在宿主侧注入 API Token，所有外联请求均经 SSRF 校验。
 
@@ -62,7 +62,7 @@ dsh plugin --profile <profile> add dsh-issues
 | `issue_create` | 隐藏（写模式 + 审批） | 创建新工单 |
 | `issue_update_status` | 隐藏（写模式 + 审批） | 按统一语义更新工单状态 |
 | `issue_add_comment` | 隐藏（写模式 + 审批） | 向工单追加评论 |
-| `issue_link_pr` | 隐藏（写模式 + 审批） | 与 `dsh-gitforge` / `dsh-github-bot` 双向关联 MR/PR |
+| `issue_link_pr` | 隐藏（写模式 + 审批） | 与 `dsh-forge-git` / `dsh-github-bot` 双向关联 MR/PR |
 
 ## 配置
 
@@ -84,7 +84,7 @@ dsh plugin --profile <profile> add dsh-issues
 
 ## 扩展与进阶
 
-- **研发闭环联动**：配合 `dsh-gitforge`（GitLab/Gitee/Forge）或 `dsh-github-bot`（GitHub），在代码评审后通过 `issue_link_pr` 与 `issue_update_status` 自动回写关联。
+- **研发闭环联动**：配合 `dsh-forge-git`（GitLab/Gitee/Forge）或 `dsh-github-bot`（GitHub），在代码评审后通过 `issue_link_pr` 与 `issue_update_status` 自动回写关联。
 - **多凭据隔离**：使用 `dsh-keyseam` 为不同工单平台配置独立密钥槽位。
 
 ## FAQ
@@ -97,7 +97,7 @@ dsh plugin --profile <profile> add dsh-issues
 
 ## 生态与互操作
 
-`dsh-issues` 属于 [PerryLink](https://github.com/PerryLink) 维护的 DeepSeek Harness 插件家族，与 `dsh-keyseam`、`dsh-gitforge`、`dsh-github-bot` 原生协同。
+`dsh-issues` 属于 [PerryLink](https://github.com/PerryLink) 维护的 DeepSeek Harness 插件家族，与 `dsh-keyseam`、`dsh-forge-git`、`dsh-github-bot` 原生协同。
 
 ## 开发与许可证
 

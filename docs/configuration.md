@@ -29,4 +29,4 @@
 | `issue_create` | 隐藏（写模式 + 审批） | 在目标工单系统创建新工单（经 `ctx.approval`）。 |
 | `issue_update_status` | 隐藏（写模式 + 审批） | 按统一状态语义更新工单状态（经 `ctx.approval`）。 |
 | `issue_add_comment` | 隐藏（写模式 + 审批） | 向工单追加评论（经 `ctx.approval`）。 |
-| `issue_link_pr` | 隐藏（写模式 + 审批） | 与 `dsh-gitforge` / `dsh-github-bot` 双向关联 MR/PR（经 `ctx.approval`）。 |
+| `issue_link_pr` | 隐藏（写模式 + 审批） | 与 `dsh-forge-git` / `dsh-github-bot` 双向关联 MR/PR（经 `ctx.approval`）。 |

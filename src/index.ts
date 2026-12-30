@@ -10,6 +10,7 @@ import {
 import { IssueBridgeEngine } from './core.js'
 import { clampSummary } from './guards.js'
 import { formatSetupHintText, toStructuredSetupHint, type SetupHintPayload } from './internal/setup-hint.js'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export * from './contracts.js'
 export * from './core.js'
@@ -173,8 +174,8 @@ export function createTools(engine: IssueBridgeEngine, config: IssueBridgeConfig
 }
 
 export async function apply(ctx: IssueBridgeContext, rawConfig: Partial<IssueBridgeConfig> = {}): Promise<void> {
+  if (!isFiberLive(ctx)) return
   const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
-  if (fiber?.isDisposed || fiber?.signal?.aborted) return
   const config: IssueBridgeConfig = { ...DEFAULT_ISSUE_BRIDGE_CONFIG, ...rawConfig }
   const engine = new IssueBridgeEngine(config)
   if (!config.enabled) return

@@ -1,6 +1,6 @@
 {
   "name": "dsh-issues",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Unified engineering issue-tracker bridge (Jira, Linear, ZenTao, Plane) for DeepSeek Harness: canonical status normalization, MR/PR bidirectional linking, dsh-keyseam auth, and 3-layer read-only write protection.",
   "type": "module",
   "main": "./lib/index.js",
